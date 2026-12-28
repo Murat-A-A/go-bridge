@@ -102,6 +102,8 @@
   var qs = new URLSearchParams(location.search);
   var action = qs.get('a') || '';
   var pageId = qs.get('p') || '';
+  // Trend adayi baglantisi tek parametre: ?trend=<no> / ?trendred=<no> (maildeki & varligi kopyada bozulmasin)
+  ['trend', 'trendred'].forEach(function (k) { if (qs.has(k)) { action = k; pageId = qs.get(k); } });
 
   var el = {
     icon: document.getElementById('icon'),
