@@ -122,15 +122,25 @@
     el.status.textContent = '';
   }
 
-  if (!/^[0-9a-fA-F-]{32,36}$/.test(pageId)) { fail('Kayıt kimliği eksik veya bozuk. Maildeki butonu tekrar deneyin.'); return; }
-  if (action !== 'protokoll' && action !== 'tasks') { fail('Bilinmeyen işlem türü.'); return; }
+  // Trend adayi (28.12.2026): yalniz numara tasinir; aday metni ve is tarifi bu sayfada YOK.
+  var trend = action === 'trend' || action === 'trendred';
+  if (trend && !/^\d{4}-\d{2}-[1-9]\d?$/.test(pageId)) { fail('Aday numarası eksik veya bozuk. Maildeki butonu tekrar deneyin.'); return; }
+  if (!trend && !/^[0-9a-fA-F-]{32,36}$/.test(pageId)) { fail('Kayıt kimliği eksik veya bozuk. Maildeki butonu tekrar deneyin.'); return; }
+  if (!trend && action !== 'protokoll' && action !== 'tasks') { fail('Bilinmeyen işlem türü.'); return; }
 
   // mail routing adresi (runtime'da kurulur)
   var mailVia = ['zir', 'toai', '@', 'lbrmann', '.de'].join('');
   var NOTES_DB = '2b97af60-6782-80d5-b1ed-fcac51bf7d44';
 
   var prompt;
-  if (action === 'protokoll') {
+  var deepLink;
+  if (trend) {
+    prompt = 'Trend adayı ' + pageId + (action === 'trend' ? ' yap' : ' gerek yok') + " (trend-watch skill'i)";
+    deepLink = 'claude://code/new?folder=' + encodeURIComponent('C:\\Users\\Admin\\LBR-System') + '&q=' + encodeURIComponent(prompt);
+    el.icon.textContent = action === 'trend' ? '🚀' : '🗂️';
+    el.title.textContent = 'Claude Code açılıyor…';
+    el.desc.textContent = 'Talimat hazır gelir: "' + prompt + '". Göndermek için Enter\'a basın.';
+  } else if (action === 'protokoll') {
     el.icon.textContent = '🗒️';
     prompt = [
       '# Toplanti Notu Inceleme', '',
@@ -157,7 +167,7 @@
     el.title.textContent = 'Görev oluşturma Claude\'da açılıyor…';
   }
 
-  var deepLink = 'claude://claude.ai/new?q=' + encodeURIComponent(prompt);
+  if (!deepLink) deepLink = 'claude://claude.ai/new?q=' + encodeURIComponent(prompt);
 
   function openClaude() {
     el.status.textContent = 'Claude Desktop\'a yönlendirildi — pencere açılmadıysa aşağıdaki ipucuna bakın.';
